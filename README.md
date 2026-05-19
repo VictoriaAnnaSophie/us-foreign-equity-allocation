@@ -86,7 +86,8 @@ Purpose
 
 The script prepare_data.py prepares the MSCI country index data and the U.S. 3-month Treasury bill rate series for the main empirical analysis.
 
-The script scans the raw MSCI Developed Market and Emerging Market folders, identifies the country represented by each Excel file, validates the index metadata, reads the monthly index levels, and combines all country series into one standardized dataset. It also prepares the risk-free rate series used in the portfolio analysis.
+The script scans the raw MSCI Developed Market and Emerging Market folders, identifies the country represented by each Excel file, validates the index
+metadata, reads the monthly index levels, and combines all country series into one standardized dataset. It also prepares the risk-free rate series used in the portfolio analysis.
 
 Main Inputs
 
@@ -109,28 +110,41 @@ The file msci_indices.csv contains monthly MSCI country index levels in U.S. dol
 
 Code Logic
 
-The script defines the project paths, the required analysis period, the expected number of countries, and the excluded countries. The required index coverage starts in December 2000 because the first monthly return in the analysis is January 2001. The required end date is December 2024. The expected final country universe contains 42 countries.
+The script defines the project paths, the required analysis period, the expected number of countries, and the excluded countries.
+The required index coverage starts in December 2000 because the first monthly return in the analysis is January 2001.
+The required end date is December 2024. The expected final country universe contains 42 countries.
 
-The script excludes the United States because the thesis studies foreign equity allocation from a U.S. investor perspective. It also excludes Kuwait, Qatar, Saudi Arabia, and the United Arab Emirates because these countries are not part of the final full-period analysis universe.
+The script excludes the United States because the thesis studies foreign equity allocation from a U.S. investor perspective.
+It also excludes Kuwait, Qatar, Saudi Arabia, and the United Arab Emirates because these countries are not part of the final full-period analysis universe.
 
-The script identifies countries in two steps. First, it tries to read the first sheet name of each Excel file. If the sheet name is generic, such as “Performance Data” or “Sheet1”, the script uses the file name as a fallback. Second, it maps the detected country name or country code to a canonical country label used throughout the analysis. Examples include UK, HongKong, NewZealand, SouthAfrica, and Czech.
+The script identifies countries in two steps. First, it tries to read the first sheet name of each Excel file.
+If the sheet name is generic, such as “Performance Data” or “Sheet1”, the script uses the file name as a fallback.
+Second, it maps the detected country name or country code to a canonical country label used throughout the analysis.
+Examples include UK, HongKong, NewZealand, SouthAfrica, and Czech.
 
-The function read_msci_file() reads each MSCI Excel file. It locates the row containing the Date header, reads the date and index value columns, removes metadata rows, converts dates into monthly timestamps, and converts index values into numeric form.
+The function read_msci_file() reads each MSCI Excel file.
+It locates the row containing the Date header, reads the date and index value columns, removes metadata rows, converts dates into monthly timestamps,
+and converts index values into numeric form.
 
-The function validate_index_type() checks the metadata of each MSCI file for the keywords Gross, USD, and Standard. This validation step verifies whether the input files correspond to MSCI Standard Gross Total Return indices denominated in U.S. dollars.
+The function validate_index_type() checks the metadata of each MSCI file for the keywords Gross, USD, and Standard. This validation step verifies whether
+the input files correspond to MSCI Standard Gross Total Return indices denominated in U.S. dollars.
 
-The function build_msci_csv() combines all country-level index series into one DataFrame. It sorts the columns alphabetically, checks the required date coverage, checks missing values in the analysis period, and saves the final country index dataset.
+The function build_msci_csv() combines all country-level index series into one DataFrame. It sorts the columns alphabetically, checks the
+required date coverage, checks missing values in the analysis period, and saves the final country index dataset.
 
 The function build_tbill_csv() prepares the U.S. 3-month Treasury bill rate series and saves it to the data folder.
 
 Scientific Role in the Thesis
 
-This script implements the data construction step for the MSCI return dataset. It ensures that all countries enter the analysis through comparable monthly USD Gross Total Return index levels. This step is necessary because the subsequent return calculations, covariance estimation, portfolio optimization, and Shapley Value Decomposition all depend on a consistent and complete country-level index panel.
+This script implements the data construction step for the MSCI return dataset. It ensures that all countries enter the analysis through comparable
+monthly USD Gross Total Return index levels. This step is necessary because the subsequent return calculations, covariance estimation, portfolio optimization, and
+Shapley Value Decomposition all depend on a consistent and complete country-level index panel.
 
 5.2 parse_tic_official.py
 Purpose
 
-The script parse_tic_official.py processes the official Treasury International Capital country-level holdings file. It extracts U.S. foreign equity holdings by country and maps the TIC country names to the MSCI country universe used in the thesis.
+The script parse_tic_official.py processes the official Treasury International Capital country-level holdings file. It extracts U.S. foreign equity holdings by
+country and maps the TIC country names to the MSCI country universe used in the thesis.
 
 The script creates the TIC-based dataset used to compare actual U.S. foreign equity holdings with model-implied optimal portfolio weights.
 
@@ -160,28 +174,35 @@ The holdings are reported in billions of U.S. dollars.
 
 Code Logic
 
-The script defines mappings between MSCI country labels and TIC country names. These mappings are necessary because the two data sources use different naming conventions. For example, the MSCI label UK corresponds to the TIC label United Kingdom (4), and the MSCI label Korea corresponds to Korea, South.
+The script defines mappings between MSCI country labels and TIC country names. These mappings are necessary because the two data sources use different naming conventions.
+For example, the MSCI label UK corresponds to the TIC label United Kingdom (4), and the MSCI label Korea corresponds to Korea, South.
 
-The function scan_msci_dirs() scans the MSCI Developed Market and Emerging Market folders. It identifies the country represented by each MSCI file and returns the TIC country names corresponding to the MSCI universe. The function excludes the United States and selected Gulf countries that are outside the final analysis universe.
+The function scan_msci_dirs() scans the MSCI Developed Market and Emerging Market folders. It identifies the country represented by each MSCI file and returns the TIC country names corresponding to the MSCI universe.
+The function excludes the United States and selected Gulf countries that are outside the final analysis universe.
 
 The function parse_value() converts TIC values from text into numeric values. It removes quotes and commas, treats missing or suppressed values as missing, and converts valid strings into floating-point numbers.
 
-The function parse_tic() reads the TIC text file. It locates the year header row, identifies the equity column for each survey year, and extracts the equity holdings for all target countries. The TIC file contains several security-type columns for each year, including Total, Equity, Long-Term Debt, and Short-Term Debt. The script specifically selects the Equity column because the thesis compares equity index portfolios with actual U.S. foreign equity holdings.
+The function parse_tic() reads the TIC text file. It locates the year header row, identifies the equity column for each survey year, and extracts the equity holdings for all target countries.
+The TIC file contains several security-type columns for each year, including Total, Equity, Long-Term Debt, and Short-Term Debt. The script specifically selects the Equity column because the thesis
+compares equity index portfolios with actual U.S. foreign equity holdings.
 
 The script converts the extracted TIC values from millions of U.S. dollars into billions of U.S. dollars. It then renames TIC columns to match the MSCI country labels used in msci_indices.csv.
 
-The script saves two versions of the TIC dataset. The first version preserves only the original survey years. The second version linearly interpolates missing years between survey observations, which creates a continuous annual holdings series.
+The script saves two versions of the TIC dataset. The first version preserves only the original survey years. The second version linearly interpolates missing years between survey observations, which
+creates a continuous annual holdings series.
 
 Scientific Role in the Thesis
 
-This script constructs the observed allocation benchmark. TIC data are not used as inputs into the portfolio optimization. They are used only after the optimization to compare actual U.S. foreign equity weights with model-implied optimal weights. This separation ensures that the theoretical portfolio benchmark remains independent from the observed holdings data.
+This script constructs the observed allocation benchmark. TIC data are not used as inputs into the portfolio optimization. They are used only after the
+optimization to compare actual U.S. foreign equity weights with model-implied optimal weights. This separation ensures that the theoretical portfolio benchmark remains independent from the observed holdings data.
 
 5.3 portfolio_analysis_v2.py
 Purpose
 
 The script portfolio_analysis_v2.py performs the main empirical analysis of the thesis.
 
-It loads the processed MSCI index data, the TIC holdings data, and the risk-free rate. It then computes returns, estimates sub-period statistics, constructs three portfolio strategies, computes Shapley Value contributions, generates figures, compares actual and optimal allocations, and performs robustness checks.
+It loads the processed MSCI index data, the TIC holdings data, and the risk-free rate. It then computes returns, estimates sub-period statistics, constructs three
+portfolio strategies, computes Shapley Value contributions, generates figures, compares actual and optimal allocations, and performs robustness checks.
 
 Main Inputs
 
@@ -251,39 +272,50 @@ The script first defines the empirical sub-periods:
 
 It also defines the risk-free rate ticker, the no-short-selling condition, the data folder, the output folder, the Shapley computation parameters, and the classification of countries into developed and emerging markets.
 
-The function load_risk_free_rate() loads the U.S. 3-month Treasury bill rate. If a local TB3MS file exists, the function reads it and converts the values from percent into decimal form. If no local file exists, the function attempts to download the series from FRED. If the download fails, the function creates an approximate risk-free rate series.
+The function load_risk_free_rate() loads the U.S. 3-month Treasury bill rate. If a local TB3MS file exists, the function reads it and converts the values from percent into decimal form.
+If no local file exists, the function attempts to download the series from FRED. If the download fails, the function creates an approximate risk-free rate series.
 
 The function load_msci_indices() loads the processed MSCI country index data. It excludes the United States, keeps only numeric columns, removes countries with only missing values, and restricts the index panel to the relevant analysis period.
 
-The function load_tic_holdings() loads the processed TIC equity holdings file. It maps TIC country names to the MSCI country labels, keeps countries that overlap with the MSCI universe, and converts equity holdings into annual TIC country weights in percent.
+The function load_tic_holdings() loads the processed TIC equity holdings file. It maps TIC country names to the MSCI country labels, keeps countries that overlap with
+the MSCI universe, and converts equity holdings into annual TIC country weights in percent.
 
 The function compute_returns() calculates monthly USD returns as percentage changes in MSCI index levels. These monthly returns form the basis for all return, risk, covariance, and portfolio calculations.
 
 The function annualized_to_monthly_rf() converts the annualized risk-free rate into a monthly risk-free rate using a geometric conversion.
 
-The function compute_period_stats() estimates all country-level statistics separately for each sub-period. It calculates annualized arithmetic mean returns, annualized volatilities, Sharpe ratios, annualized covariance matrices, and correlation matrices. Countries with fewer than 24 monthly observations within a sub-period are excluded from that sub-period’s calculations.
+The function compute_period_stats() estimates all country-level statistics separately for each sub-period. It calculates annualized arithmetic mean returns, annualized
+volatilities, Sharpe ratios, annualized covariance matrices, and correlation matrices. Countries with fewer than 24 monthly observations within a sub-period are excluded from that sub-period’s calculations.
 
 The function portfolio_performance() calculates the return and volatility of a portfolio from a weight vector, an expected return vector, and a covariance matrix.
 
 The function equal_weight_portfolio() constructs a naive equal-weight benchmark portfolio. Each country receives the same portfolio weight.
 
-The function minimum_variance_portfolio() solves the long-only minimum-variance optimization problem. The objective function minimizes portfolio variance subject to two constraints: all weights must sum to one, and short selling is not allowed.
+The function minimum_variance_portfolio() solves the long-only minimum-variance optimization problem. The objective function minimizes portfolio
+variance subject to two constraints: all weights must sum to one, and short selling is not allowed.
 
-The function maximum_sharpe_portfolio() solves the long-only Maximum Sharpe Ratio optimization problem. The objective function maximizes excess return per unit of volatility. The script implements this as a minimization of the negative Sharpe ratio. It uses Sequential Least Squares Programming and multiple starting values to reduce dependence on a single initial portfolio.
+The function maximum_sharpe_portfolio() solves the long-only Maximum Sharpe Ratio optimization problem. The objective function maximizes excess return per unit of volatility.
+The script implements this as a minimization of the negative Sharpe ratio. It uses Sequential Least Squares Programming and multiple starting values to reduce dependence on a single initial portfolio.
 
 The function optimize_all_periods() applies the three portfolio strategies to each sub-period. It stores portfolio weights and performance statistics for the Equal-Weight, Minimum-Variance, and Maximum Sharpe Ratio portfolios.
 
-The Shapley Value section treats each country as a participant in a cooperative portfolio game. The value of a coalition is defined as the Sharpe ratio of the optimized portfolio constructed from the countries in that coalition. The function _coalition_sharpe() computes this coalition value. The function shapley_exact() computes exact Shapley Values when the number of countries is small. The function shapley_monte_carlo() approximates Shapley Values when the country universe is too large for exact enumeration. For the 42-country universe, the script uses 3,000 Monte Carlo samples.
+The Shapley Value section treats each country as a participant in a cooperative portfolio game.
+The value of a coalition is defined as the Sharpe ratio of the optimized portfolio constructed from the countries in that coalition. The function _coalition_sharpe() computes this coalition value.
+The function shapley_exact() computes exact Shapley Values when the number of countries is small. T
+he function shapley_monte_carlo() approximates Shapley Values when the country universe is too large for exact enumeration. For the 42-country universe, the script uses 3,000 Monte Carlo samples.
 
-The visualization functions generate the empirical figures used in the thesis. They include correlation heatmaps, optimal portfolio weight charts, Sharpe ratio heatmaps, simulated efficient frontiers, Shapley Value bar charts, actual-versus-optimal allocation comparisons, and portfolio performance comparisons.
+The visualization functions generate the empirical figures used in the thesis. They include correlation heatmaps, optimal portfolio weight charts, Sharpe
+ratio heatmaps, simulated efficient frontiers, Shapley Value bar charts, actual-versus-optimal allocation comparisons, and portfolio performance comparisons.
 
-The robustness section implements three checks. First, the script repeats the Maximum Sharpe Ratio optimization using only developed markets. Second, it excludes selected emerging markets one at a time. Third, it repeats the optimization under alternative risk-free rate assumptions of 0 percent, 2.5 percent per year, and the actual historical Treasury bill rate.
+The robustness section implements three checks. First, the script repeats the Maximum Sharpe Ratio optimization using only developed markets. Second, it excludes
+selected emerging markets one at a time. Third, it repeats the optimization under alternative risk-free rate assumptions of 0 percent, 2.5 percent per year, and the actual historical Treasury bill rate.
 
 Scientific Role in the Thesis
 
 This script implements the core empirical methodology. It transforms the processed MSCI data into monthly returns, estimates sub-period risk-return characteristics, constructs theoretical portfolio benchmarks, attributes portfolio performance using Shapley Values, and compares optimized weights with actual TIC-based foreign equity holdings.
 
-The script treats the Maximum Sharpe Ratio Portfolio as an ex-post theoretical benchmark. It does not produce a forward-looking investment recommendation. The optimized weights show which country allocation would have maximized historical risk-adjusted performance within each sub-period under the assumptions of the mean-variance framework.
+The script treats the Maximum Sharpe Ratio Portfolio as an ex-post theoretical benchmark. It does not produce a forward-looking investment recommendation.
+The optimized weights show which country allocation would have maximized historical risk-adjusted performance within each sub-period under the assumptions of the mean-variance framework.
 
 5.4 check_tic_holdings_subperiods.py
 Purpose
