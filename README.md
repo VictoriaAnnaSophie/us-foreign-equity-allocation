@@ -50,6 +50,7 @@ project_folder/
 ├── parse_tic_official.py
 ├── portfolio_analysis_v2.py
 └── check_tic_holdings_subperiods.py
+```
 
 The folder raw_data/ stores the original input data. The folder data/ stores cleaned and intermediate datasets. The folder output/ stores final tables, figures, robustness checks, and serialized Python objects.
 
